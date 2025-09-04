@@ -84,7 +84,11 @@ from config import (
     CONNECTION_KEEP_ALIVE_START_TIME,
     CONNECTION_KEEP_ALIVE_END_TIME,
 )
-from firetv_remote_api import FireTVConnection, FireTVRemote
+from firetv_remote_api import (
+    run_subprocess_without_output,
+    FireTVConnection,
+    FireTVRemote,
+)
 from APIs import (
     get_daily_yoga_link,
     get_status,
@@ -121,19 +125,28 @@ def keep_connection_alive():
         try:
             is_connected = connection.is_device_connected()
             if not is_connected:
-                print(
-                    "[*] Connection Keep Alive Thread: Device Disconnected! Retrying..."
-                )
-                connection.adb_disconnect_firetv_ip()
-                connection.adb_connect_firetv_ip()
-                connection.connect_firetv()
-            d = {"is_connected": connection.is_device_connected()}
-            update_device_connection_status(d)
+                d = {"is_connected": False}
+                update_device_connection_status(d)
+                raise RuntimeError("Device Disconnected!")
         except KeyboardInterrupt:
             print("[*] Stopping connection keep alive thread...")
             break
+        except RuntimeError:
+            print("[*] Connection Keep Alive Thread: Device Disconnected! Retrying...")
+            # connection.adb_disconnect_firetv_ip()
+            run_subprocess_without_output(
+                ["adb", "disconnect"]
+            )  # Disconnect everything temporarily...
+            connection.adb_connect_firetv_ip()
+            connection.connect_firetv()
+            sleep(CONNECTION_KEEP_ALIVE_INTERVAL / 2)
+            is_connected = connection.is_device_connected()
         except Exception as E:
             print(f"[*] Connection Keep Alive Thread Exception: {E}")
+            d = {"is_connected": False}
+            update_device_connection_status(d)
+        d = {"is_connected": is_connected}
+        update_device_connection_status(d)
         ct = arrow.now().to(TIMEZONE).time()
         if check_time_in_range(
             ct, CONNECTION_KEEP_ALIVE_START_TIME, CONNECTION_KEEP_ALIVE_END_TIME
@@ -235,7 +248,6 @@ def api_system_input_text():
         abort(400, "missing parameters")
 
     text = str(raw_text).strip()
-    print(text)
     r = remote.firetv_input_text(text)
 
     return make_json_response({"command_response": r}, 200)
@@ -267,10 +279,15 @@ def api_apps(t):
         r = remote.launch_prime_video()
     elif t == "jiohotstar":
         r = remote.launch_jio_hotstar()
+    elif t == "yoga":
+        link_data = get_status("yoga_link")
+        if link_data:
+            if link_data["success"]:
+                r = remote.launch_youtube(url=link_data["redirect_location"])
 
     return make_json_response({"command_response": r}, 200)
 
 
 if __name__ == "__main__":
     Thread(target=keep_connection_alive).start()
-    app.run(debug=True, host="0.0.0.0", port=7777)
+    app.run(host="0.0.0.0", port=7777, debug=True)

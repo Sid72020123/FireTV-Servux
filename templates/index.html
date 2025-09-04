@@ -5,18 +5,15 @@
 {% block content %}
 <div class="header">
     <span class="color-yellow">FireTV</span> Remote
-    <div class="header-device-info">
-        <span class="color-cyan">Device Name:</span><br><span class="color-green dn" id="dn">{{ dn }}</span><br>
-    </div>
-</div>
-
-<div class="content">
     <div class="info-display">
+        <span class="color-cyan">Device Name:</span> <span class="color-green dn" id="dn">{{ dn }}</span><br>
         <div><span class="color-cyan">Server Status:</span> <span id="s-status"><i>Loading...</i></span><div id="s-status-time" style="float: right; margin-right: 3px;"><i>Loading...</i></div></div>
         <div><span class="color-cyan">FireTV Connection Status:</span> <span id="s-ftv-status"><i>Loading...</i></span><div id="s-ftv-status-time" style="float: right; margin-right: 3px;"><i>Loading...</i></div></div>
         <div><span class="font-pixel" id="progress"><i class="color-cyan">Current Action:</i> <i>[none]</i></span></div>
-    </div><br>
+    </div>
+</div><br>
 
+<div class="content">
     <div class="navigation-buttons">
         <table>
             <tbody>
@@ -57,13 +54,23 @@
         <div class="box">
             <div class="title">Input</div>
             <button onclick="remote_system('enter_pin')"><i class="fi fi-rr-otp"></i></button>
+            <button onclick="remote_nav('bksp')"><i class="fi fi-rr-eraser"></i></button>
             <button onclick="remote_input_text()"><i class="fi fi-rr-text-input-left"></i></button>
+            <button onclick="remote_nav('ent')"><i class="fi fi-rr-checkbox"></i></button>
         </div>
 
         <div class="box">
             <div class="title">Queue</div>
             <button onclick="remote_media('previous')"><i class="fi fi-rr-step-backward"></i></button>
             <button onclick="remote_media('next')"><i class="fi fi-rr-step-forward"></i></button>
+        </div>
+
+        <div class="box">
+            <div class="title">Apps</div>
+            <button onclick="remote_launch_app('youtube')"><i class="fi fi-brands-youtube"></i></button>
+            <button onclick="remote_launch_app('primevideo')"><img src="{{ url_for('static', filename='images/prime_video_logo.png') }}", alt="PVD" width="25" height="25"></button>
+            <button onclick="remote_launch_app('jiohotstar')"><img src="{{ url_for('static', filename='images/jiohotstar_logo.png') }}", alt="JHR" width="25" height="25"></button>
+            <button onclick="remote_launch_app('yoga')"><i class="fi fi-rr-meditation"></i></button>
         </div>
 
         <div class="box" style="border: 0;">

@@ -20,20 +20,14 @@ body {
     padding: 7px;
     overflow: hidden;
     background-color: #1f1f1f; /* Dark grey */
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 1000;
+    width: 99%;
 }
 
-
-.header-device-info {
-    font-size: 17px;
-    margin: 0;
-    padding: 3px;
-    text-align: left;
-    float: right;
-    font-family: "VT323", monospace;
-    border-left: 3px solid #f06595;
-}
-
-.header-device-info .dn {
+.info-display .dn {
     display: inline-block;
     white-space: nowrap; /* prevent wrapping */
     overflow: hidden;           
@@ -53,6 +47,7 @@ body {
 .content {
     padding: 3px;
     overflow: auto;
+    margin-top: 120px;
 }
 
 .navigation-buttons {
@@ -110,7 +105,7 @@ body {
     cursor: pointer;
 }
 
-.media-buttons button:hover {
+.media-buttons button:active {
     background-color: #f3f4f6;
     color: #495057;
 }
@@ -144,16 +139,15 @@ body {
         padding: 5px;
         border-bottom: 2px solid #adb5bd;
     }
-    .header-device-info {
-        font-size: 13px;
-        border-left: 1px solid #f06595;
+    .content {
+        margin-top: 90px;
     }
     .info-display {
         font-size: 13px;
         border-left: 2px solid #f06595;
     }
-    .header-device-info .dn {
-        max-width: 100px;
+    .info-display .dn {
+        max-width: 300px;
     }
     .navigation-buttons {
         border-radius: 10px;

@@ -89,25 +89,25 @@ function remote_launch_app(type) {
 }
 
 function update_api_connection_status() {
-    server_status_display.innerHTML = `<i>Loading...</i>`;
+    // server_status_display.innerHTML = `<i>Loading...</i>`;
 
     fetch(`/api/`)
     .then(response => {
         if (!response.ok) {
-            server_status_display.innerHTML = `<i class="color-red">❌ Disconnected!</i>`;
+            server_status_display.innerHTML = `<i class="color-red"><i class="fi fi-rr-cross-circle"></i> Disconnected!</i>`;
             server_status_time_display.textContent = "";
         }
         return response.json();
     })
     .then(d => {
-        server_status_display.innerHTML = `<i class="color-green">✅ Connected!</i>`;
+        server_status_display.innerHTML = `<i class="color-green"><i class="fi fi-rr-check-circle"></i> Connected!</i>`;
         let ut = d["server_time"];
         server_status_time_display.textContent = `${ut}`;
         return d;
     }
     )
     .catch(err => {
-            server_status_display.innerHTML = `<i class="color-red">❌ Disconnected!</i>`;
+            server_status_display.innerHTML = `<i class="color-red"><i class="fi fi-rr-cross-circle"></i> Disconnected!</i>`;
             server_status_time_display.textContent = "";
             console.log("API Connection Error", err);
         }
@@ -115,12 +115,12 @@ function update_api_connection_status() {
 }
 
 function update_firetv_connection_status() {
-    firetv_connection_status_display.innerHTML = `<i>Loading...</i>`;
+    // firetv_connection_status_display.innerHTML = `<i>Loading...</i>`;
 
     fetch(`/api/device_connection_status`)
     .then(response => {
         if (!response.ok) {
-            firetv_connection_status_display.innerHTML = `<i class="color-red">❌ Disconnected!</i>`;
+            firetv_connection_status_display.innerHTML = `<i class="color-red"><i class="fi fi-rr-cross-circle"></i> Disconnected!</i>`;
             device_name_display.classList.remove("color-green");
             device_name_display.classList.add("color-red");
             firetv_connection_status_time_display.textContent = "";
@@ -128,7 +128,7 @@ function update_firetv_connection_status() {
         return response.json();
     })
     .then(d => {
-        firetv_connection_status_display.innerHTML = d?.is_connected ? `<i class="color-green">✅ Connected!</i>`: `<i class="color-red">❌ Disconnected!</i>`;
+        firetv_connection_status_display.innerHTML = d?.is_connected ? `<i class="color-green"><i class="fi fi-rr-check-circle"></i> Connected!</i>`: `<i class="color-red"><i class="fi fi-rr-cross-circle"></i> Disconnected!</i>`;
         if (d?.is_connected) {
             device_name_display.classList.remove("color-red");
             device_name_display.classList.add("color-green");
@@ -141,7 +141,7 @@ function update_firetv_connection_status() {
     }
     )
     .catch(err => {
-            firetv_connection_status_display.innerHTML = `<i class="color-red">❌ Disconnected!</i>`;
+            firetv_connection_status_display.innerHTML = `<i class="color-red"><i class="fi fi-rr-cross-circle"></i> Disconnected!</i>`;
             device_name_display.classList.remove("color-green");
             device_name_display.classList.add("color-red");
             firetv_connection_status_time_display.textContent = "";
@@ -154,3 +154,5 @@ update_api_connection_status();
 update_firetv_connection_status();
 setInterval(update_api_connection_status, status_update_interval);
 setInterval(update_firetv_connection_status, status_update_interval);
+
+setInterval(() => location.reload(), 3600000); // Reload every hour in case of updates...

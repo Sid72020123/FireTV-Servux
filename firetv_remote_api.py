@@ -74,14 +74,20 @@ class FireTVConnection:
         self.adb_device = self.adb_client_connection.device(self.fire_tv_ip)
 
     def is_device_connected(self) -> bool:
-        devices = self.adb_client_connection.devices()
-        if not devices:
+        try:
+            devices = self.adb_client_connection.devices()
+            if not devices:
+                return False
+            else:
+                for d in devices:
+                    if d.serial == self.fire_tv_ip:
+                        if d.get_state() == "device":
+                            return True
+                        else:
+                            return False
             return False
-        else:
-            for d in devices:
-                if d.serial == self.fire_tv_ip:
-                    return True
-        return False
+        except RuntimeError:
+            return False
 
     def _firetv_run_shell_command(self, command: str):
         result = None
@@ -224,7 +230,7 @@ class FireTVRemote:
     def firetv_input_text(self, text: str):
         # print(f'input text "{firetv_input_escape(text)}"')
         # result self.firetv_connection._firetv_run_shell_command(f'input text "{firetv_input_escape(text)}"')
-        result = self.firetv_adb_device.input_text(text)
+        result = self.firetv_adb_device.input_text(firetv_input_escape(text))
         return result
 
     def firetv_enter_pin(self, pin: int):
@@ -236,9 +242,13 @@ class FireTVRemote:
 
     # Launch / Force-stop Apps:
     def launch_app(self, app_name: str, options: str = ""):
-        return self.firetv_connection._firetv_run_shell_command(
-            f"monkey -p {app_name} -c android.intent.category.LAUNCHER 1"
+        # return self.firetv_connection._firetv_run_shell_command(
+        #     f"monkey -p {app_name} -c android.intent.category.LAUNCHER 1"
+        # )
+        result = self.firetv_connection._firetv_run_shell_command(
+            f"am start -p {app_name}"
         )
+        return result
 
     def force_stop_app(self, app_name: str):
         return self.firetv_connection._firetv_run_shell_command(
