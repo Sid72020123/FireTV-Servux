@@ -174,7 +174,7 @@ def page_not_found(e):
 
 @app.route("/api/")
 def api_root():
-    server_time = arrow.now().to(TIMEZONE).format()
+    server_time = arrow.now().to(TIMEZONE).strftime("%d/%m/%Y %H:%M:%S")
     return make_json_response(
         {"API_status": "Online", "Version": "1", "server_time": server_time}, 200
     )
