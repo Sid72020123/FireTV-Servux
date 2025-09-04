@@ -1,0 +1,276 @@
+# from firetv_remote_api import FireTVConnection, FireTVRemote
+
+# FIRETV_IP = "192.168.1.10:5555"
+
+# connection = FireTVConnection(fire_tv_ip=FIRETV_IP)
+# connection.adb_connect_firetv_ip()
+# connection.connect_firetv()
+
+# remote = FireTVRemote(firetv_connection=connection)
+
+# print(connection.is_device_connected())
+# print(connection.firetv_get_device_name())
+
+# print(connection.firetv_get_installed_packages())
+
+
+# remote.up_key()
+# remote.down_key()
+# remote.left_key()
+# remote.menu_key()
+# # remote.power_key()
+# remote.home_key()
+# remote.sleep_firetv()
+# remote.wake_firetv()
+
+# print(connection.firetv_get_installed_packages())
+# print(connection.firetv_get_device_model())
+# print(connection.firetv_get_device_version())
+# print(connection.firetv_get_device_name())
+# from time import sleep
+
+# while True:
+#     print("Taking Screenshot...")
+#     connection.firetv_screenshot()
+#     sleep(1)
+
+# remote.up_key()
+# remote.up_key()
+# remote.up_key()
+# remote.up_key()
+# remote.select_key()
+
+# connection.reboot_firetv()
+# print(connection.firetv_get_installed_packages())
+# remote.home_key()
+# print(remote.force_stop_app("com.amazon.firetv.youtube"))
+# print(remote.launch_youtube())
+# remote.firetv_input_text("43120")
+# remote.firetv_enter_pin(43120)
+# from time import sleep
+# remote.home_key()
+# sleep(1)
+# remote.left_key()
+# remote.down_key()
+
+# remote.select_key()
+# while True:
+#     txt = input("Enter Text: ")
+#     print(remote.firetv_input_text(txt))
+# # remote.enter_key()
+
+# remote.wake_firetv()
+# remote.home_key()
+# remote.launch_youtube()
+# # sleep(3)
+# remote.firetv_enter_pin(43120)
+
+
+# remote.home_key()
+# remote.sleep_firetv()
+
+# remote.wake_firetv()
+
+import arrow
+from time import sleep
+from threading import Thread
+from flask import Flask, render_template, request, jsonify, abort, send_from_directory
+
+from config import (
+    TIMEZONE,
+    FIRETV_IP,
+    FIRETV_PIN,
+    CONNECTION_KEEP_ALIVE_INTERVAL,
+    CONNECTION_KEEP_ALIVE_START_TIME,
+    CONNECTION_KEEP_ALIVE_END_TIME,
+)
+from firetv_remote_api import FireTVConnection, FireTVRemote
+from APIs import (
+    get_daily_yoga_link,
+    get_status,
+    update_device_connection_status,
+    check_time_in_range,
+)
+
+app = Flask(__name__, static_folder="templates/static")
+
+connection = FireTVConnection(fire_tv_ip=FIRETV_IP)
+connection.adb_connect_firetv_ip()
+connection.connect_firetv()
+
+remote = FireTVRemote(firetv_connection=connection)
+
+try:
+    DEVICE_NAME = connection.firetv_get_device_name()
+except Exception as E:
+    print(f"[*] Error while getting the device name: {E}")
+    DEVICE_NAME = "<unknown>"
+
+
+def make_json_response(data, code):
+    d = dict(data)
+    d.update({"status_code": code})
+    return jsonify(d)
+
+
+# ----- Threads -----
+
+
+def keep_connection_alive():
+    while True:
+        try:
+            is_connected = connection.is_device_connected()
+            if not is_connected:
+                print(
+                    "[*] Connection Keep Alive Thread: Device Disconnected! Retrying..."
+                )
+                connection.adb_disconnect_firetv_ip()
+                connection.adb_connect_firetv_ip()
+                connection.connect_firetv()
+            d = {"is_connected": connection.is_device_connected()}
+            update_device_connection_status(d)
+        except KeyboardInterrupt:
+            print("[*] Stopping connection keep alive thread...")
+            break
+        except Exception as E:
+            print(f"[*] Connection Keep Alive Thread Exception: {E}")
+        ct = arrow.now().to(TIMEZONE).time()
+        if check_time_in_range(
+            ct, CONNECTION_KEEP_ALIVE_START_TIME, CONNECTION_KEEP_ALIVE_END_TIME
+        ):
+            sleep(CONNECTION_KEEP_ALIVE_INTERVAL)
+        else:
+            sleep(180 * CONNECTION_KEEP_ALIVE_INTERVAL)
+
+
+# ----- Main App Endpoints -----
+
+
+@app.route("/")
+def root():
+    return render_template("index.html", dn=DEVICE_NAME)
+
+
+@app.errorhandler(404)
+def page_not_found(e):
+    return render_template("404.html"), 404
+
+
+# ----- API Endpoints -----
+
+
+@app.route("/api/")
+def api_root():
+    server_time = arrow.now().to(TIMEZONE).format()
+    return make_json_response(
+        {"API_status": "Online", "Version": "1", "server_time": server_time}, 200
+    )
+
+
+@app.route("/api/device_info")
+def api_device_info():
+    device_info = {
+        "device_name": DEVICE_NAME,
+        "device_version": connection.firetv_get_device_version(),
+        "device_model": connection.firetv_get_device_model(),
+    }
+    return make_json_response(device_info, 200)
+
+
+@app.route("/api/device_connection_status")
+def api_is_device_connected():
+    status = get_status("device_connection")
+    return make_json_response(status, 200)
+
+
+@app.route("/api/nav/<string:t>")
+def api_nav(t):
+    if t == "up":
+        r = remote.up_key()
+    elif t == "down":
+        r = remote.down_key()
+    elif t == "left":
+        r = remote.left_key()
+    elif t == "right":
+        r = remote.right_key()
+
+    elif t == "sel":
+        r = remote.select_key()
+    elif t == "ent":
+        r = remote.enter_key()
+    elif t == "bksp":
+        r = remote.backspace_key()
+
+    return make_json_response({"command_response": r}, 200)
+
+
+@app.route("/api/system/<string:t>")
+def api_system_control(t):
+    if t == "home":
+        r = remote.home_key()
+    elif t == "back":
+        r = remote.back_key()
+    elif t == "menu":
+        r = remote.menu_key()
+
+    elif t == "sleep":
+        r = remote.sleep_firetv()
+    elif t == "wake":
+        r = remote.wake_firetv()
+    elif t == "reboot":
+        r = connection.reboot_firetv()
+
+    elif t == "enter_pin":
+        r = remote.firetv_enter_pin(FIRETV_PIN)
+
+    elif t == "screenshot":
+        r = connection.firetv_screenshot("templates/static/screenshots/screenshot.png")
+    return make_json_response({"command_response": r}, 200)
+
+
+@app.route("/api/input_text")
+def api_system_input_text():
+    raw_text = request.args.get("text")
+    if raw_text is None:
+        abort(400, "missing parameters")
+
+    text = str(raw_text).strip()
+    print(text)
+    r = remote.firetv_input_text(text)
+
+    return make_json_response({"command_response": r}, 200)
+
+
+@app.route("/api/media/<string:t>")
+def api_media(t):
+    if t == "play":
+        r = remote.play_key()
+    elif t == "next":
+        r = remote.next_key()
+    elif t == "previous":
+        r = remote.previous_key()
+    elif t == "rewind":
+        r = remote.rewind_key()
+    elif t == "fast_forward":
+        r = remote.fast_forward_key()
+
+    return make_json_response({"command_response": r}, 200)
+
+
+@app.route("/api/apps/<string:t>")
+def api_apps(t):
+    if t == "settings":
+        r = remote.launch_settings()
+    elif t == "youtube":
+        r = remote.launch_youtube()
+    elif t == "primevideo":
+        r = remote.launch_prime_video()
+    elif t == "jiohotstar":
+        r = remote.launch_jio_hotstar()
+
+    return make_json_response({"command_response": r}, 200)
+
+
+if __name__ == "__main__":
+    Thread(target=keep_connection_alive).start()
+    app.run(debug=True, host="0.0.0.0", port=7777)

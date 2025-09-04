@@ -1,0 +1,27 @@
+.color-yellow {
+    color: #fcc419;
+}
+
+.color-cyan {
+    color: #22b8cf;
+}
+
+.color-green {
+    color: #51cf66;
+}
+
+.color-red {
+    color: #ff6b6b;
+}
+
+.color-teal {
+    color: #20c997;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.font-pixel {
+    font-family: "VT323", monospace;
+}
