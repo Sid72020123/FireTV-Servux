@@ -1,80 +1,7 @@
-# from firetv_remote_api import FireTVConnection, FireTVRemote
-
-# FIRETV_IP = "192.168.1.10:5555"
-
-# connection = FireTVConnection(fire_tv_ip=FIRETV_IP)
-# connection.adb_connect_firetv_ip()
-# connection.connect_firetv()
-
-# remote = FireTVRemote(firetv_connection=connection)
-
-# print(connection.is_device_connected())
-# print(connection.firetv_get_device_name())
-
-# print(connection.firetv_get_installed_packages())
-
-
-# remote.up_key()
-# remote.down_key()
-# remote.left_key()
-# remote.menu_key()
-# # remote.power_key()
-# remote.home_key()
-# remote.sleep_firetv()
-# remote.wake_firetv()
-
-# print(connection.firetv_get_installed_packages())
-# print(connection.firetv_get_device_model())
-# print(connection.firetv_get_device_version())
-# print(connection.firetv_get_device_name())
-# from time import sleep
-
-# while True:
-#     print("Taking Screenshot...")
-#     connection.firetv_screenshot()
-#     sleep(1)
-
-# remote.up_key()
-# remote.up_key()
-# remote.up_key()
-# remote.up_key()
-# remote.select_key()
-
-# connection.reboot_firetv()
-# print(connection.firetv_get_installed_packages())
-# remote.home_key()
-# print(remote.force_stop_app("com.amazon.firetv.youtube"))
-# print(remote.launch_youtube())
-# remote.firetv_input_text("43120")
-# remote.firetv_enter_pin(43120)
-# from time import sleep
-# remote.home_key()
-# sleep(1)
-# remote.left_key()
-# remote.down_key()
-
-# remote.select_key()
-# while True:
-#     txt = input("Enter Text: ")
-#     print(remote.firetv_input_text(txt))
-# # remote.enter_key()
-
-# remote.wake_firetv()
-# remote.home_key()
-# remote.launch_youtube()
-# # sleep(3)
-# remote.firetv_enter_pin(43120)
-
-
-# remote.home_key()
-# remote.sleep_firetv()
-
-# remote.wake_firetv()
-
 import arrow
 from time import sleep
 from threading import Thread
-from flask import Flask, render_template, request, jsonify, abort, send_from_directory
+from flask import Flask, render_template, request, jsonify, abort
 
 from config import (
     TIMEZONE,
@@ -182,6 +109,7 @@ def api_root():
 
 @app.route("/api/device_info")
 def api_device_info():
+    DEVICE_NAME = connection.firetv_get_device_name()
     device_info = {
         "device_name": DEVICE_NAME,
         "device_version": connection.firetv_get_device_version(),
@@ -280,14 +208,18 @@ def api_apps(t):
     elif t == "jiohotstar":
         r = remote.launch_jio_hotstar()
     elif t == "yoga":
-        link_data = get_status("yoga_link")
+        link_data = get_daily_yoga_link()
         if link_data:
             if link_data["success"]:
                 r = remote.launch_youtube(url=link_data["redirect_location"])
+            else:
+                r = remote.launch_youtube()
+        else:
+            r = remote.launch_youtube()
 
     return make_json_response({"command_response": r}, 200)
 
 
 if __name__ == "__main__":
     Thread(target=keep_connection_alive).start()
-    app.run(host="0.0.0.0", port=7777, debug=True)
+    app.run(host="0.0.0.0", port=7777, debug=False)

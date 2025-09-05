@@ -32,21 +32,21 @@ def get_daily_yoga_link():
     if not status:
         status = {"last_updated": "", "redirect_location": "", "success": False}
 
-    last_updated = status["last_updated"]
-    current_date = arrow.now().to(TIMEZONE).strftime("%d/%m/%Y")
-    if (current_date != last_updated) or status["redirect_location"] == "":
-        response = get(YOGA_URL, allow_redirects=False)
-        success = False
-        if response.status_code in [301, 302]:
-            redirect_location = response.headers.get("Location")
-            success = True
-        else:
-            redirect_location = ""
-        if redirect_location != status["redirect_location"]:
-            status["last_updated"] = current_date
-            status["redirect_location"] = redirect_location
-            status["success"] = success
-            set_status("yoga_link", status)
+    # last_updated = status["last_updated"]
+    current_date = arrow.now().to(TIMEZONE).strftime("%d/%m/%Y %H:%M:%S")
+    # if (current_date != last_updated) or status["redirect_location"] == "":
+    response = get(YOGA_URL, allow_redirects=False)
+    success = False
+    if response.status_code in [301, 302]:
+        redirect_location = response.headers.get("Location")
+        success = True
+    else:
+        redirect_location = status["redirect_location"]
+    if redirect_location != status["redirect_location"]:
+        status["last_updated"] = current_date
+        status["redirect_location"] = redirect_location
+        status["success"] = success
+        set_status("yoga_link", status)
     return status
 
 
