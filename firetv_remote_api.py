@@ -52,6 +52,10 @@ class FireTVConnection:
         self.adb_client_host = adb_client_host
         self.adb_client_port = adb_client_port
 
+        print(
+            f"[*] New FireTVConnection instance -> IP: {fire_tv_ip} with ADB IP: {adb_client_host}:{adb_client_port}"
+        )
+
         self.adb_client_connection = None
         self.adb_device = None
 

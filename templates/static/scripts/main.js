@@ -1,6 +1,7 @@
 'use strict';
 
 const status_update_interval = 10000;
+const device_name_update_interval = 180000;
 const progress_display = document.getElementById("progress");
 const device_name_display = document.getElementById("dn");
 const server_status_display = document.getElementById("s-status");
@@ -114,7 +115,7 @@ function update_api_connection_status() {
     );
 }
 
-function update_firetv_connection_status() {
+function update_firetv_connection_status(dn=false) {
     // firetv_connection_status_display.innerHTML = `<i>Loading...</i>`;
 
     fetch(`/api/device_connection_status`)
@@ -148,11 +149,29 @@ function update_firetv_connection_status() {
             console.log("FireTV Connection Error", err);
         }
     );
+
+    if (dn) {
+        fetch(`/api/device_info`)
+        .then(response => {
+            if (!response.ok) {
+                device_name_display.textContent = "<unknown>";
+            }
+            return response.json();
+        })
+        .then(d => {
+            device_name_display.textContent = d.device_name_display;
+        })
+        .catch (err => {
+            console.log("FireTV Connection Error", err);
+            device_name_display.textContent = "<unknown>";
+        })
+    };
 }
 
 update_api_connection_status();
-update_firetv_connection_status();
+update_firetv_connection_status(true);
 setInterval(update_api_connection_status, status_update_interval);
 setInterval(update_firetv_connection_status, status_update_interval);
+setInterval(update_firetv_connection_status, device_name_update_interval, true);
 
 setInterval(() => location.reload(), 3600000); // Reload every hour in case of updates...

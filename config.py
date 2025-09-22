@@ -8,13 +8,15 @@ from pytz import timezone
 load_dotenv()
 
 TIMEZONE = timezone("Asia/Kolkata")
-FIRETV_IP = getenv("FIRETV_IP", "192.168.1.10:5555")
+LAN_SUBNET = getenv("LAN_SUBNET", "192.168.1")
+FIRETV_PORT = int(getenv("FIRETV_PORT", "5555"))
 FIRETV_PIN = int(getenv("FIRETV_PIN", "00000"))
 YOGA_URL = getenv("YOGA_URL", "")
 
 CONNECTION_KEEP_ALIVE_INTERVAL = 10
 CONNECTION_KEEP_ALIVE_START_TIME = time(5, 0)
 CONNECTION_KEEP_ALIVE_END_TIME = time(0, 0)
+CONNECTION_MAX_RETRIES = 30
 
 
 def get_setting(key: str):
