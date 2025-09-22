@@ -1,5 +1,3 @@
-import os
-import subprocess
 import arrow
 from time import sleep
 from threading import Thread
@@ -58,36 +56,6 @@ def make_json_response(data, code):
     d.update({"status_code": code})
     return jsonify(d)
 
-
-def is_running_in_termux():
-    if "PREFIX" in os.environ and "/com.termux/" in os.environ["PREFIX"]:
-        return True
-
-    if "TERMUX_VERSION" in os.environ:
-        return True
-
-    return False
-
-
-"""
-def check_and_create_termux_session(session_name: str):
-    try:
-        check_process = subprocess.run(
-            ["tmux", "has-session", "-t", session_name],
-            capture_output=True,
-            check=False,
-        )
-
-        if check_process.returncode == 0:
-            return True
-
-        subprocess.run(["tmux", "new-session", "-d", "-s", session_name], check=True)
-
-    except FileNotFoundError:
-        print("Error: 'tmux' command not found.")
-    except subprocess.CalledProcessError as e:
-        print(f"An error occurred while managing tmux sessions: {e}")
-"""
 
 # ----- Threads -----
 
@@ -298,22 +266,5 @@ def api_apps(t):
 
 if __name__ == "__main__":
     debug = False
-    if is_running_in_termux():
-        print(
-            "[*] Termux: Termux Environment detected!\n[*] Termux: Performing necessary setup..."
-        )
-        debug = False
-        subprocess.run(
-            ["termux-wake-lock"], check=False
-        )  # Auto perform the "Aquire Wakelock" action to keep this program alive for a long time
-        os.system(
-            """termux-notification --id "100" --title "FireTV Servux" --content "Running..." --priority "high" --ongoing"""
-        )  # Send a high-priority location to prevent Android from stopping this program after a long time...
-
-        # check_and_create_termux_session("FTV")
-        # subprocess.run(["tmux attach -t FTV"], check=False)
-        # subprocess.run(["cd ftvs"])
-        # subprocess.run(["python main.py"])
-
     Thread(target=keep_connection_alive).start()
     app.run(host="0.0.0.0", port=7777, debug=debug)
