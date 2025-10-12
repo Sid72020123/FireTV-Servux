@@ -7,18 +7,24 @@ from pytz import timezone
 
 load_dotenv()
 
-TIMEZONE = timezone("Asia/Kolkata")
-LAN_SUBNET = getenv("LAN_SUBNET", "192.168.1")
-FIRETV_PORT = int(getenv("FIRETV_PORT", "5555"))
-FIRETV_PIN = int(getenv("FIRETV_PIN", "00000"))
-YOGA_URL = getenv("YOGA_URL", "")
+TIMEZONE = timezone(
+    "Asia/Kolkata"
+)  # My Timezone. To convert time in case the code is hosted on a server with a different timezone...
+LAN_SUBNET = getenv("LAN_SUBNET", "192.168.1")  # My LAN Subnet
+FIRETV_PORT = int(getenv("FIRETV_PORT", "5555"))  # Default FireTV port
+FIRETV_PIN = int(getenv("FIRETV_PIN", "00000"))  # FireTV Parental Lock PIN (if any)
+YOGA_URL = getenv("YOGA_URL", "")  # Daily Yoga classes / subscription link
 
 CONNECTION_KEEP_ALIVE_INTERVAL = 10
+
+# The time range when the FireTV is the most active. 5:00 AM to 12:00 PM in my case:
 CONNECTION_KEEP_ALIVE_START_TIME = time(5, 0)
 CONNECTION_KEEP_ALIVE_END_TIME = time(0, 0)
+
 CONNECTION_MAX_RETRIES = 30
 
 
+# These functions are useless for now...
 def get_setting(key: str):
     try:
         with open("settings.json", "r") as file:

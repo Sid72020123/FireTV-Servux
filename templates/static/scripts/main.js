@@ -12,7 +12,11 @@ const firetv_connection_status_time_display = document.getElementById("s-ftv-sta
 function send_firetv_remote_request(type, data){
     progress_display.innerHTML = `<i class="color-cyan">Current Action:</i> <i>Sending '${type}/${data}' ...</i>`;
     // progress_display.style.display = "block";
-
+    if (type == "system") {
+        if (data == "find_ip") {
+              window.open('/logs', '_blank', 'noopener,noreferrer');
+        }
+    }
     fetch(`/api/${type}/${data}`)
     .then(response => {
         if (!response.ok) {
@@ -25,8 +29,10 @@ function send_firetv_remote_request(type, data){
     .then(d => {
         progress_display.innerHTML = `<i class="color-cyan">Current Action:</i> <i>[none]</i>`
         // progress_display.style.display = "none";
-        if (type == "system" && data == "screenshot") {
-            window.open('static/screenshots/screenshot.png', '_blank', 'noopener,noreferrer');
+        if (type == "system") {
+            if (data == "screenshot") {
+                window.open('static/screenshots/screenshot.png', '_blank', 'noopener,noreferrer');
+            }
         }
         return d;
     }

@@ -60,6 +60,18 @@ def make_json_response(data, code):
 # ----- Threads -----
 
 
+def find_new_ip_and_reconnect(log=False):
+    global FIRETV_IP
+    new_firetv_ip = get_firetv_ip(log=log)
+    if new_firetv_ip:
+        FIRETV_IP = str(new_firetv_ip)
+        connection.fire_tv_ip = str(new_firetv_ip)
+
+        run_subprocess_without_output(["adb", "disconnect"])
+        connection.adb_connect_firetv_ip()
+        connection.connect_firetv()
+
+
 def keep_connection_alive():
     global FIRETV_IP
     tries = 0
@@ -107,12 +119,7 @@ def keep_connection_alive():
             )
             new_firetv_ip = get_firetv_ip()
             if new_firetv_ip:
-                FIRETV_IP = str(new_firetv_ip)
-                connection.fire_tv_ip = str(new_firetv_ip)
-
-                run_subprocess_without_output(["adb", "disconnect"])
-                connection.adb_connect_firetv_ip()
-                connection.connect_firetv()
+                find_new_ip_and_reconnect(log=False)
                 sleep(CONNECTION_KEEP_ALIVE_INTERVAL / 2)
             tries = 0
 
@@ -143,6 +150,7 @@ def api_root():
 
 @app.route("/api/device_info")
 def api_device_info():
+    global DEVICE_NAME
     try:
         DEVICE_NAME = connection.firetv_get_device_name()
     except Exception:
@@ -210,6 +218,10 @@ def api_system_control(t):
 
     elif t == "screenshot":
         r = connection.firetv_screenshot("templates/static/screenshots/screenshot.png")
+
+    elif t == "find_ip":
+        r = find_new_ip_and_reconnect(log=True)
+
     return make_json_response({"command_response": r}, 200)
 
 
@@ -264,7 +276,23 @@ def api_apps(t):
     return make_json_response({"command_response": r}, 200)
 
 
+@app.route("/api/get_logs/<string:t>")
+def get_logs(t):
+    r = ""
+    if t == "ip_finder":
+        with open("status/ip_log.txt", "r") as file:
+            r = file.read()
+    if r == "":
+        return jsonify({"logs": "&lt;No logs found&gt;"})
+    return jsonify({"logs": r})
+
+
+@app.route("/logs")
+def display_logs():
+    return render_template("logs.html", dn=f"[{FIRETV_IP}] {DEVICE_NAME}")
+
+
 if __name__ == "__main__":
-    debug = False
+    debug = False  # Set 'True' while testing...
     Thread(target=keep_connection_alive).start()
     app.run(host="0.0.0.0", port=7777, debug=debug)

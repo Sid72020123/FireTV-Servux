@@ -28,6 +28,7 @@ def update_device_connection_status(s):
 
 
 def get_daily_yoga_link():
+    """Daily Yoga Subscription / Daily Yoga classes link"""
     status = get_status("yoga_link")
     if not status:
         status = {"last_updated": "", "redirect_location": "", "success": False}

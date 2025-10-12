@@ -121,6 +121,35 @@ body {
     color: #748ffc;
 }
 
+.log-box {
+    font-size: 20px;
+    border: 2px solid #adb5bd;
+    text-align: center;
+    border-radius: 5px;
+    overflow: auto;
+    background-color: black;
+    /* padding: 10px; */
+}
+
+.log-box span {
+    font-size: 17px;
+    color: #20c997;
+    /* text-decoration: underline; */
+}
+
+.log-box pre {
+    margin: 0;
+    margin-bottom: 10px;
+    border-top: 1px solid white;
+    background-color: black;
+    text-align: left;
+    padding: 3px;
+    font-size: 12px;
+    overflow: auto;
+    max-height: 500px;
+    font-family: "VT323", monospace;
+}
+
 @media (max-width: 350px) {
     #s-status-time {
         display: none;

@@ -6,3 +6,4 @@ templates/static/screenshots/
 .env
 test.py
 navigation-help.py
+pyTelegramBot/

@@ -110,6 +110,8 @@ class FireTVConnection:
                 else:
                     break
                 sleep(0.5)
+            except AttributeError as ae:
+                print(f"[*] FireTV Remote --> Attribute Error: {ae}")
             c += 1
         return str(result).strip()
 
@@ -234,14 +236,18 @@ class FireTVRemote:
     def firetv_input_text(self, text: str):
         # print(f'input text "{firetv_input_escape(text)}"')
         # result self.firetv_connection._firetv_run_shell_command(f'input text "{firetv_input_escape(text)}"')
-        result = self.firetv_adb_device.input_text(firetv_input_escape(text))
+        try:
+            result = self.firetv_adb_device.input_text(firetv_input_escape(text))
+        except Exception as e:
+            print(f"[*] FireTV Remote --> Input Text Error: {e}")
+            result = "None"
         return result
 
     def firetv_enter_pin(self, pin: int):
         # self.firetv_connection._firetv_run_shell_command(
         #     "input keyevent KEYCODE_DPAD_CENTER"
         # ) # Doesn't work!
-        self.firetv_input_text(str(pin))
+        return self.firetv_input_text(str(pin))
         # self.firetv_connection._firetv_run_shell_command("input keyevent KEYCODE_ENTER")
 
     # Launch / Force-stop Apps:
@@ -249,9 +255,15 @@ class FireTVRemote:
         # return self.firetv_connection._firetv_run_shell_command(
         #     f"monkey -p {app_name} -c android.intent.category.LAUNCHER 1"
         # )
-        result = self.firetv_connection._firetv_run_shell_command(
-            f"am start -p {app_name}"
-        )
+        try:
+            result = self.firetv_connection._firetv_run_shell_command(
+                f"am start -p {app_name}"
+            )
+        except Exception as e:
+            print(f"[*] FireTV Remote --> Launch App Error: {e}")
+            result = self.firetv_connection._firetv_run_shell_command(
+                f"monkey -p {app_name} -c android.intent.category.LAUNCHER 1"
+            )
         return result
 
     def force_stop_app(self, app_name: str):
