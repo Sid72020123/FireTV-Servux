@@ -39,6 +39,7 @@ if __name__ == "__main__":
             print(
                 "[*] Termux: Termux Environment detected!\n[*] Termux: Performing necessary setup..."
             )
+            subprocess.run(["sshd"], check=False)  # Sometimes required...
             subprocess.run(
                 ["termux-wake-lock"], check=False
             )  # Auto perform the "Aquire Wakelock" action to keep this program alive for a long time
