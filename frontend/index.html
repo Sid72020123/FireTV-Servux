@@ -1,11 +1,41 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FireTV Remote</title>
-</head>
-<body>
-    
-</body>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>FireTV Remote</title>
+        <link rel="stylesheet" href="static/css/main.css" type="text/css" />
+        <link rel="stylesheet" href="static/css/colors.css" type="text/css" />
+        <link rel="icon" href="static/images/logo.svg" sizes="any" type="image/svg+xml" />
+
+        <link
+            rel="stylesheet"
+            href="https://cdn-uicons.flaticon.com/4.0.0/uicons-solid-rounded/css/uicons-solid-rounded.css" />
+        <link
+            rel="stylesheet"
+            href="https://cdn-uicons.flaticon.com/3.0.0/uicons-regular-rounded/css/uicons-regular-rounded.css" />
+        <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/3.0.0/uicons-brands/css/uicons-brands.css" />
+    </head>
+    <body>
+        <site-header></site-header>
+
+        <main>
+            <div class="navigation">
+                <div id="nav-row1">
+                    <button id="nav-up-button"><i class="fi fi-sr-caret-up"></i></button>
+                </div>
+                <div id="nav-row2">
+                    <button id="nav-left-button"><i class="fi fi-sr-caret-left"></i></button>
+                    <button id="nav-select-button">OK</button>
+                    <button id="nav-right-button"><i class="fi fi-sr-caret-right"></i></button>
+                </div>
+                <div id="nav-row3">
+                    <button id="nav-down-button"><i class="fi fi-sr-caret-down"></i></button>
+                </div>
+            </div>
+        </main>
+
+        <site-footer></site-footer>
+        <script src="static/js/components.js" type="text/javascript"></script>
+    </body>
 </html>
