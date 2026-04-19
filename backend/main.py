@@ -3,7 +3,7 @@ from time import sleep
 from threading import Thread
 from flask import Flask, render_template, request, jsonify, abort
 
-from config import (
+from backend.config import (
     TIMEZONE,
     FIRETV_PIN,
     CONNECTION_KEEP_ALIVE_INTERVAL,
@@ -13,18 +13,18 @@ from config import (
     LAN_SUBNET,
     FIRETV_PORT,
 )
-from firetv_remote_api import (
+from backend.firetv_remote_api import (
     run_subprocess_without_output,
     FireTVConnection,
     FireTVRemote,
 )
-from APIs import (
+from backend.APIs import (
     get_daily_yoga_link,
     get_status,
     update_device_connection_status,
     check_time_in_range,
 )
-from ip_finder import get_firetv_ip
+from backend.ip_finder import get_firetv_ip
 
 app = Flask(__name__, static_folder="templates/static")
 

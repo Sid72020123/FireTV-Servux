@@ -5,8 +5,8 @@ Very simple FireTV IP finder. This is a slow process. Maybe I should have create
 import socket
 import arrow
 
-from config import LAN_SUBNET, FIRETV_PORT, TIMEZONE
-from APIs import set_status, get_status
+from backend.config import LAN_SUBNET, FIRETV_PORT, TIMEZONE
+from backend.APIs import set_status, get_status
 
 TIMEOUT = 0.5
 

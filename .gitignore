@@ -1,9 +1,4 @@
 __pycache__
 .venv
 .vscode
-status/
-templates/static/screenshots/
-.env
-test.py
-navigation-help.py
-pyTelegramBot/
+backend/.env

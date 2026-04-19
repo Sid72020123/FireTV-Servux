@@ -3,7 +3,7 @@ from requests import get
 from datetime import time
 from json import loads, dumps, decoder
 
-from config import TIMEZONE, YOGA_URL
+from backend.config import TIMEZONE, YOGA_URL
 
 
 def get_status(file_name: str):
