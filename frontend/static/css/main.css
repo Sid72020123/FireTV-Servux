@@ -8,6 +8,9 @@
     --header-bottom-border: 3px solid #adb5bd;
 
     --nav-buttons-gap: 0.1rem;
+
+    --controls-section-border: 2px solid #ced4da;
+    --controls-section-div-border: 1px dashed #ced4da;
 }
 
 *,
@@ -138,9 +141,78 @@ i.fi {
     font-weight: bold;
 }
 
+.control-buttons {
+    border: var(--controls-section-border);
+    border-radius: 1px;
+    padding: 1rem;
+
+    display: flex;
+    flex-direction: column;
+    row-gap: 1rem;
+}
+
+.control-buttons .section {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.control-buttons .partition {
+    min-width: 550px;
+    margin: 0 3px;
+    border: var(--controls-section-div-border);
+}
+
+.control-buttons .partition .section-title {
+    text-align: left;
+    text-transform: uppercase;
+    font-size: 1rem;
+    color: #748ffc;
+    margin-left: 0.5rem;
+}
+
+.control-buttons .partition div {
+    text-align: center;
+    padding: 0.5rem 0;
+}
+
+.control-buttons .partition div button {
+    padding: 1rem;
+    width: 60px;
+    height: 60px;
+    background-color: #212529;
+    border: 1px solid #868e96;
+    border-radius: 50%;
+    text-align: center;
+    margin: 5px;
+}
+
+.control-buttons .partition div button:hover {
+    cursor: pointer;
+    background-color: #343a40;
+}
+
+.control-buttons .partition div button i {
+    font-size: 1.5rem;
+    color: #f3f4f6;
+}
+
+.control-buttons .partition.full {
+    min-width: 100%;
+}
+
 footer {
     background: purple;
     padding: 1rem;
     color: white;
     text-align: center;
+}
+
+@media (max-width: 1200px) {
+    .control-buttons .partition {
+        min-width: 100%;
+        border: 0;
+        border-bottom: var(--controls-section-div-border);
+    }
 }
