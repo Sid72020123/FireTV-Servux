@@ -6,6 +6,7 @@
     --bg: #2b2b2b; /* Mild dark grey */
     --header-bg: #1f1f1f; /* Dark grey */
     --header-bottom-border: 3px solid #adb5bd;
+    --footer-top-border: 1px solid #adb5bd;
 
     --nav-buttons-gap: 0.1rem;
 
@@ -142,6 +143,7 @@ i.fi {
 }
 
 .control-buttons {
+    margin-top: 1rem;
     border: var(--controls-section-border);
     border-radius: 1px;
     padding: 1rem;
@@ -203,10 +205,10 @@ i.fi {
 }
 
 footer {
-    background: purple;
     padding: 1rem;
     color: white;
     text-align: center;
+    border-top: var(--footer-top-border);
 }
 
 @media (max-width: 1200px) {
